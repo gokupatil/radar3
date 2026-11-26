@@ -1,0 +1,24 @@
+% Experiment 1: Radar Range Equation - Received Power & Maximum Range Analysis
+clc; clear; close all;
+Pt = 10e3; f = 10e9; Gt = 10^(30/10); Gr = Gt;
+sigma = 1; L = 10^(6/10); Pmin = 1e-13; c = 3e8;
+lambda = c/f;
+calc_R = @(P, G, lam, sig) ((P.*G.^2.*lam.^2.*sig)/((4*pi)^3*L*Pmin)).^(1/4);
+Rmax = calc_R(Pt, Gt, lambda, sigma);
+fprintf('Rmax = %.2f km\n', Rmax/1000);
+R = linspace(1, Rmax, 100);
+Pr = (Pt*Gt*Gr*lambda^2*sigma)./((4*pi)^3*R.^4*L);
+figure; plot(R/1000, 10*log10(Pr/1e-3)); grid on;
+xlabel('Range (km)'); ylabel('Received Power (dBm)'); title('Received Power vs Range');
+Pt1 = linspace(1e3, 50e3, 100);
+figure; plot(Pt1/1000, calc_R(Pt1, Gt, lambda, sigma)/1000); grid on;
+xlabel('Transmitter Power (kW)'); ylabel('Maximum Range (km)'); title('Maximum Range vs Transmitter Power');
+G = linspace(10, 50, 100);
+figure; plot(G, calc_R(Pt, 10.^(G/10), lambda, sigma)/1000); grid on;
+xlabel('Antenna Gain (dB)'); ylabel('Maximum Range (km)'); title('Antenna Gain vs Maximum Range');
+F = linspace(1, 20, 100)*1e9;
+figure; plot(F/1e9, calc_R(Pt, Gt, c./F, sigma)/1000); grid on;
+xlabel('Frequency (GHz)'); ylabel('Maximum Range (km)'); title('Frequency vs Maximum Range');
+S = linspace(0.1, 10, 100);
+figure; plot(S, calc_R(Pt, Gt, lambda, S)/1000); grid on;
+xlabel('Cross Section (m^2)'); ylabel('Maximum Range (km)'); title('Cross Section vs Maximum Range');

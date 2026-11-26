@@ -1,0 +1,21 @@
+% Experiment 9: Noise Power, Carrier-to-Noise Ratio (C/N) & G/T Ratio
+clc;
+clear;
+close all;
+k = 1.38e-23;
+Pc_dBW = -100;
+B = 1e6;
+Ts = 150;
+G = 35;
+Pn_W = k * Ts * B;
+Pn_dBW = 10*log10(Pn_W);
+CN_dB = Pc_dBW - Pn_dBW;
+GT_dBK = G - 10*log10(Ts);
+fprintf('Noise: %.2e W (%.2f dBW) | C/N: %.2f dB | G/T: %.2f dB/K\n', Pn_W, Pn_dBW, CN_dB, GT_dBK);
+T_arr = 50:10:500; G_arr = 10:1:60;
+Pn_arr = 10*log10(k * T_arr * B);
+figure;
+subplot(2,2,1); plot(T_arr, Pn_arr, 'b', 'LineWidth', 2); grid on; title('Noise Temp vs Noise Power'); xlabel('Temp (K)'); ylabel('Noise (dBW)');
+subplot(2,2,2); plot(T_arr, Pc_dBW - Pn_arr, 'r', 'LineWidth', 2); grid on; title('Noise Temp vs C/N Ratio'); xlabel('Temp (K)'); ylabel('C/N (dB)');
+subplot(2,2,3); plot(G_arr, G_arr - 10*log10(Ts), 'g', 'LineWidth', 2); grid on; title('Antenna Gain vs G/T Ratio'); xlabel('Gain (dBi)'); ylabel('G/T (dB/K)');
+subplot(2,2,4); plot(T_arr, G - 10*log10(T_arr), 'm', 'LineWidth', 2); grid on; title('System Noise Temp vs G/T'); xlabel('Temp (K)'); ylabel('G/T (dB/K)');

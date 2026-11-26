@@ -1,0 +1,20 @@
+% Experiment 7: Satellite Link Budget Analysis (Uplink & Downlink)
+clc; clear; close all;
+f = [14.0, 12.8]; d = [36000, 36000]; Pt = [20, 10];
+Gt = [45, 35]; Gr = [30, 40]; Loss = [2, 2];
+N_dBW = -125; Req_CN = 10;
+Pt_dBW = 10*log10(Pt);
+EIRP = Pt_dBW + Gt;
+FSPL = 92.45 + 20*log10(f) + 20*log10(d);
+Pr = EIRP - FSPL + Gr - Loss;
+CN = Pr - N_dBW;
+Margin = CN - Req_CN;
+Params = {'Freq (GHz)';'Dist (km)';'Pt (dBW)';'Gt (dBi)';'EIRP (dBW)';'FSPL (dB)';'Gr (dBi)';'Loss (dB)';'Pr (dBW)';'Noise (dBW)';'C/N (dB)';'Margin (dB)'};
+Uplink = [f(1); d(1); Pt_dBW(1); Gt(1); EIRP(1); FSPL(1); Gr(1); Loss(1); Pr(1); N_dBW; CN(1); Margin(1)];
+Downlink = [f(2); d(2); Pt_dBW(2); Gt(2); EIRP(2); FSPL(2); Gr(2); Loss(2); Pr(2); N_dBW; CN(2); Margin(2)];
+disp(table(Params, Uplink, Downlink));
+dist = linspace(30000, 45000, 100);
+pr_plot = EIRP(2) - (92.45 + 20*log10(f(2)) + 20*log10(dist)) + Gr(2) - Loss(2);
+figure; plot(dist, pr_plot, 'b', 'LineWidth', 2); grid on;
+title('Downlink Received Power vs. Distance'); xlabel('Distance (km)');
+ylabel('Received Power (dBW)');

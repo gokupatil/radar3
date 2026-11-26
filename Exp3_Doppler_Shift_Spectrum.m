@@ -1,0 +1,21 @@
+% Experiment 3: Doppler Shift Analysis & Baseband Power Spectrum
+clc; clear; close all;
+c = 3e8; v_range = 0:10:100; fc_fixed = 10e9;
+fd_v = (2 * v_range) / (c / fc_fixed);
+disp(table(v_range', fd_v', 'VariableNames', {'Velocity_m_s', 'DopplerShift_Hz'}));
+v_fixed = 50; fc_range = [1e9, 3e9, 5e9, 10e9, 24e9];
+fd_fc = (2 * v_fixed) ./ (c ./ fc_range);
+disp(table((fc_range/1e9)', fd_fc', 'VariableNames', {'CarrierFrequency_GHz', 'DopplerShift_Hz'}));
+figure;
+subplot(2,1,1); plot(v_range, fd_v, '-o', 'LineWidth', 1.5); grid on;
+title('Doppler Shift vs Target Velocity'); xlabel('Velocity (m/s)'); ylabel('Doppler Shift (Hz)');
+subplot(2,1,2); plot(fc_range/1e9, fd_fc, '-s', 'LineWidth', 1.5); grid on;
+title('Doppler Shift vs Carrier Frequency'); xlabel('Carrier Frequency (GHz)'); ylabel('Doppler Shift (Hz)');
+fs = 1e5; t = 0:1/fs:0.01-1/fs; N = length(t);
+fd_tgt = (2 * 60) / (c / 10e9);
+rx = cos(2*pi*(10e9 + fd_tgt)*t) + 0.5*randn(size(t));
+baseband = rx .* cos(2*pi*10e9*t);
+PSD = abs(fft(baseband, N)).^2 / N;
+f_axis = (0:N-1)*(fs/N);
+figure; plot(f_axis(1:N/2), PSD(1:N/2), 'LineWidth', 1.5); grid on; xlim([0 10000]);
+title(sprintf('Power Spectrum (Target f_d = %.1f Hz)', fd_tgt)); xlabel('Frequency (Hz)'); ylabel('Power');
